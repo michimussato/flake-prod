@@ -160,6 +160,8 @@
           && echo "- with extra args \"$@\"" \
           && echo "..." \
           && houdini-bin ${builtins.toString houdini-default-args} $@
+          # Todo:
+          #  - [ ] do we need exec here? houdini-bin seems to spawn a process even with -forground
       '';
 
     houdini-default-args = [
@@ -193,13 +195,21 @@
         packages = pkgs-dev-houdini;
         name = "houdini-${version-dashed}-devshell";
         motd = ''
+          Available commands:
+          $(find ${path} -maxdepth 1 -type f -executable | sort)
+
+          In macOS and Linux, when you run Houdini from the command line,
+          by default it “backgrounds” itself, returning control of the
+          terminal to the shell. This option instead keeps Houdini in the
+          “foreground”, meaning you won’t be able to type more commands
+          to the shell until Houdini exists or you press ⌃ Ctrl + Z
+          to pause the foreground process.
+
           You are now in a Houdini ${version} configured environment.
           Call "fhs" to setup File Hierarchy Standard.
 
           DEFAULT_ARGS = "$DEFAULT_ARGS"
-
-          Available commands:
-          $(find ${path} -maxdepth 1 -type f -executable | sort)
+          EXTRA_ARGS = "$EXTRA_ARGS"
 
           SESI_LMHOST = "$SESI_LMHOST"
         '';
