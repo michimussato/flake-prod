@@ -189,7 +189,7 @@
         name = "blender-${version-dashed}-devshell";
         motd = ''
           Available commands:
-          $(find /data/share/tools/houdini-20.5.684-linux_x86_64_gcc11.2/bin -maxdepth 1 -executable -type f ! -size 0 -exec grep -IL . "{}" \; | sort)
+          $(find ${path} -maxdepth 1 -executable -type f ! -size 0 -exec grep -IL . "{}" \; | sort)
 
           You are now in a Blender ${version} configured environment.
           Call "fhs" to setup File Hierarchy Standard.

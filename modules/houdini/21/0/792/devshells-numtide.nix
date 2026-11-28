@@ -194,7 +194,7 @@
         name = "houdini-${version-dashed}-devshell";
         motd = ''
           Available commands:
-          $(find /data/share/tools/houdini-20.5.684-linux_x86_64_gcc11.2/bin -maxdepth 1 -executable -type f ! -size 0 -exec grep -IL . "{}" \; | sort)
+          $(find ${path} -maxdepth 1 -executable -type f ! -size 0 -exec grep -IL . "{}" \; | sort)
 
           In macOS and Linux, when you run Houdini from the command line,
           by default it “backgrounds” itself, returning control of the
@@ -202,6 +202,10 @@
           “foreground”, meaning you won’t be able to type more commands
           to the shell until Houdini exists or you press ⌃ Ctrl + Z
           to pause the foreground process.
+
+          Also, bear in mind that houdini will replace
+          the process with houdini-bin. So call
+          houdini-bin directly for an expected behavior.
 
           houdini-bin $DEFAULT_ARGS $EXTRA_ARGS
           is NOT an equivalent to

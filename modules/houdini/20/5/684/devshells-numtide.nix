@@ -194,7 +194,7 @@
         name = "houdini-${version-dashed}-devshell";
         motd = ''
           Available commands:
-          $(find /data/share/tools/houdini-20.5.684-linux_x86_64_gcc11.2/bin -maxdepth 1 -executable -type f ! -size 0 -exec grep -IL . "{}" \; | sort)
+          $(find ${path} -maxdepth 1 -executable -type f ! -size 0 -exec grep -IL . "{}" \; | sort)
 
           In macOS and Linux, when you run Houdini from the command line,
           by default it “backgrounds” itself, returning control of the
