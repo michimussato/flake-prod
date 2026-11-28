@@ -269,7 +269,7 @@
         name = "nuke-${version}${v}-devshell";
         motd = ''
           Available commands:
-          $(find ${path} -maxdepth 1 -type f -executable | sort)
+          $(find /data/share/tools/houdini-20.5.684-linux_x86_64_gcc11.2/bin -maxdepth 1 -executable -type f ! -size 0 -exec grep -IL . "{}" \; | sort)
 
           You are now in a Nuke ${version}${v} configured environment.
           Call "fhs" to setup File Hierarchy Standard.
