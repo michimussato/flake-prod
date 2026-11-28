@@ -188,13 +188,14 @@
         packages = pkgs-dev-blender;
         name = "blender-${version-dashed}-devshell";
         motd = ''
+          Available commands:
+          $(find ${path} -maxdepth 1 -type f -executable | sort)
+
           You are now in a Blender ${version} configured environment.
           Call "fhs" to setup File Hierarchy Standard.
 
           DEFAULT_ARGS = "$DEFAULT_ARGS"
-
-          Available commands:
-          $(find ${path} -maxdepth 1 -type f -executable | sort)
+          EXTRA_ARGS = "$EXTRA_ARGS"
         '';
         devshell.startup.fhs.text = ''
           # `inherit profile;` does not work for devshells.

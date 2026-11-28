@@ -160,8 +160,6 @@
           && echo "- with extra args \"$@\"" \
           && echo "..." \
           && houdini-bin ${builtins.toString houdini-default-args} $@
-          # Todo:
-          #  - [ ] do we need exec here? houdini-bin seems to spawn a process even with -forground
       '';
 
     houdini-default-args = [
