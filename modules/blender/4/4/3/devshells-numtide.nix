@@ -188,7 +188,7 @@
         packages = pkgs-dev-blender;
         name = "blender-${version-dashed}-devshell";
         motd = ''
-          Available commands:
+          Available binaries:
           $(find ${path} -maxdepth 1 -executable -type f ! -size 0 -exec grep -IL . "{}" \; | sort)
 
           You are now in a Blender ${version} configured environment.

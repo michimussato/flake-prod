@@ -268,7 +268,7 @@
         packages = pkgs-dev-nuke;
         name = "nuke-${version}${v}-devshell";
         motd = ''
-          Available commands:
+          Available binaries:
           $(find ${path} -maxdepth 1 -executable -type f ! -size 0 -exec grep -IL . "{}" \; | sort)
 
           You are now in a Nuke ${version}${v} configured environment.

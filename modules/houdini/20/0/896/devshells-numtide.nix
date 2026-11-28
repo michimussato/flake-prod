@@ -193,7 +193,7 @@
         packages = pkgs-dev-houdini;
         name = "houdini-${version-dashed}-devshell";
         motd = ''
-          Available commands:
+          Available binaries:
           $(find ${path} -maxdepth 1 -executable -type f ! -size 0 -exec grep -IL . "{}" \; | sort)
 
           In macOS and Linux, when you run Houdini from the command line,
