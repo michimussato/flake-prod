@@ -203,6 +203,18 @@
           to the shell until Houdini exists or you press ⌃ Ctrl + Z
           to pause the foreground process.
 
+          Also, bear in mind that houdini will replace
+          the process with houdini-bin. So call
+          houdini-bin directly for an expected behavior.
+
+          houdini-bin $DEFAULT_ARGS $EXTRA_ARGS
+          is NOT an equivalent to
+          houdini $DEFAULT_ARGS $EXTRA_ARGS
+          however, this may SOMEWHAT be
+          exec houdini $DEFAULT_ARGS $EXTRA_ARGS
+
+          USE *-bin executables!
+
           You are now in a Houdini ${version} configured environment.
           Call "fhs" to setup File Hierarchy Standard.
 
