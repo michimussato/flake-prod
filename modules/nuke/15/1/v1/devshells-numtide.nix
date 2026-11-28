@@ -161,13 +161,11 @@
       '';
 
       nuke-default-args = [
-        # "--python-use-system-env"
-        # "--enable-autoexec"
-        # "--verbose" # expects a verbosity level
-        # "4"  # fatal, error, warning, info, debug, and trace
-        # "--debug"
-        # "--debug-cycles"
-        # "--debug-ffmpeg"
+        #   -V level                Print more stuff, choose level from:
+        #                             0 (not verbose)
+        #                             1 (output nuke script load and save)
+        #                             2 (output loading plugins, python, tcl, nuke scripts, progress and buffer report)
+        "-V 2"
       ];
 
 
