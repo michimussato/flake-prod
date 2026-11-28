@@ -194,7 +194,8 @@
         name = "houdini-${version-dashed}-devshell";
         motd = ''
           Available commands:
-          $(find ${path} -maxdepth 1 -type f -executable | sort)
+          $(find ${path} -maxdepth 1 -type f -xtype f -executable | sort)
+          # still show wrapper scripts
 
           In macOS and Linux, when you run Houdini from the command line,
           by default it “backgrounds” itself, returning control of the
