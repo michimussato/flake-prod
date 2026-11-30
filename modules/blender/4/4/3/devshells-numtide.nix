@@ -59,7 +59,7 @@
       ] ++ pkgs-base;
 
       profile = ''
-        export PATH=${path}:$PATH
+        export PATH=${path}:''${PATH}
 
         export BLENDER_USER_SCRIPTS="/data/share/tools/AYON-deps/addons/blender_1.1.9/ayon_blender/blender_addon/"
 
@@ -69,7 +69,7 @@
         # - https://noogle.dev/f/lib/makeLibraryPath/
         export LD_LIBRARY_PATH=${pkgs.lib.makeLibraryPath [
           pkgs.wayland
-        ]}:$LD_LIBRARY_PATH
+        ]}:''${LD_LIBRARY_PATH}
 
         # export QT_QPA_PLATFORM=xcb
         # Does this have an effect?
@@ -84,8 +84,6 @@
 
       fhs-blender = pkgs.buildFHSEnv {
         name = "blender-${version-dashed}-package";
-        # /data/share/tools/blender-4.4.3-linux-x64/blender
-        # bash: /data/share/tools/blender-4.4.3-linux-x64/blender: Permission denied
         inherit profile;
 
         runScript = pkgs.lib.getExe runScript-blender;
@@ -112,13 +110,10 @@
 
       # # This is the launch script for Blender 4.4.3
       # maybe we could use `/run/current-system/sw/bin/xdg-terminal "command"`
-      # Todo:
-      #  - [ ] Could we redirect Alacritty output to $AYON_PID_FILE?
-      #        $AYON_PID_FILE is something like '/tmp/ayon_pid_0wdidett.txt'
       runScript-blender = pkgs.writeScriptBin "blender-${version-dashed}-bin" ''
-        echo "This process ID (fhs-blender): $$"
+        echo "This process ID (fhs-blender): ''${$}"
 
-        echo "BLENDER_USER_SCRIPTS = $BLENDER_USER_SCRIPTS"
+        echo "BLENDER_USER_SCRIPTS = ''${BLENDER_USER_SCRIPTS}"
 
         # Print all AYON_* environment variables with their values
         printenv | grep '^AYON_'
@@ -129,24 +124,25 @@
         ${pkgs.util-linux}/bin/findmnt --task 1 /mounts/data/sshfs > /dev/null
 
         # $? represents the last return code
-        if [ $? -gt 0 ]; then
+        if [ ''${?} -gt 0 ]; then
           echo -e "\nIs /data mounted?\n"
-          echo "Exitting."
+          echo "Exitting..."
+          read -n 1 -r -s -p $'Press any key to continue...\n'
           exit 1
         fi
 
-        echo "PYTHONPATH = $PYTHONPATH"
+        echo "PYTHONPATH = ''${PYTHONPATH}"
         # PYTHONPATH = /data/share/tools/AYON-deps/addons/blender_1.1.9/ayon_blender/blender_addon:/data/share/tools/AYON-deps/addons/core_1.9.12/ayon_core/vendor/python:/data/share/tools/AYON-1.6.3-linux-rocky9/common:/data/share/tools/AYON-1.6.3-linux-rocky9/dependencies:/data/share/tools/AYON-deps/addons/aftereffects_0.3.7:/data/share/tools/AYON-deps/addons/applications_1.4.6:/data/share/tools/AYON-deps/addons/ayon_ocio_1.2.2:/data/share/tools/AYON-deps/addons/ayon_third_party_1.4.0:/data/share/tools/AYON-deps/addons/blender_1.1.9:/data/share/tools/AYON-deps/addons/celaction_0.2.5:/data/share/tools/AYON-deps/addons/cinema4d_0.2.0:/data/share/tools/AYON-deps/addons/clockify_0.2.2:/data/share/tools/AYON-deps/addons/core_1.9.12:/data/share/tools/AYON-deps/addons/deadline_0.7.3:/data/share/tools/AYON-deps/addons/equalizer_0.2.1:/data/share/tools/AYON-deps/addons/flame_1.4.3:/data/share/tools/AYON-deps/addons/fusion_0.4.2:/data/share/tools/AYON-deps/addons/harmony_0.5.4:/data/share/tools/AYON-deps/addons/hiero_0.6.3:/data/share/tools/AYON-deps/addons/houdini_0.10.7:/data/share/tools/AYON-deps/addons/kitsu_1.2.7:/data/share/tools/AYON-deps/addons/marvelous_designer_1.1.3:/data/share/tools/AYON-deps/addons/max_0.5.1:/data/share/tools/AYON-deps/addons/maya_0.6.12:/data/share/tools/AYON-deps/addons/mocha_1.1.0:/data/share/tools/AYON-deps/addons/motionbuilder_0.2.1:/data/share/tools/AYON-deps/addons/nuke_0.4.15:/data/share/tools/AYON-deps/addons/openrv_1.2.3:/data/share/tools/AYON-deps/addons/photoshop_0.4.7:/data/share/tools/AYON-deps/addons/premiere_0.2.3:/data/share/tools/AYON-deps/addons/resolve_0.6.3:/data/share/tools/AYON-deps/addons/silhouette_0.2.2:/data/share/tools/AYON-deps/addons/sitesync_1.3.2:/data/share/tools/AYON-deps/addons/slack_1.3.1:/data/share/tools/AYON-deps/addons/substancedesigner_0.2.1:/data/share/tools/AYON-deps/addons/substancepainter_0.3.6:/data/share/tools/AYON-deps/addons/timers_manager_0.2.0:/data/share/tools/AYON-deps/addons/traypublisher_0.4.5:/data/share/tools/AYON-deps/addons/tvpaint_0.4.3:/data/share/tools/AYON-deps/addons/unreal_0.4.0:/data/share/tools/AYON-deps/addons/zbrush_0.4.1:/data/share/tools/AYON-deps/dependency_packages/ayon_2609041250_linux-rocky9.zip/dependencies
 
         echo "Running ${pkgs.lib.getBin (pkgs.glibc)}/bin/ldd $(which blender)..." \
           && ${pkgs.lib.getBin (pkgs.glibc)}/bin/ldd $(which blender) | sort --ignore-leading-blanks --ignore-case | grep -E --color "\b(not found)\b|$" \
           && echo "Launching $(which blender)" \
           && echo "- with default args \"${builtins.toString blender-default-args}\"" \
-          && echo "- with extra args \"$@\"" \
+          && echo "- with extra args \"''${@}\"" \
           && echo "..." \
-          && exec $(which blender) ${builtins.toString blender-default-args} $@
-          # && exec $(which blender) ${builtins.toString blender-default-args} $@
-          # && $(which blender) ${builtins.toString blender-default-args} $@
+          && exec $(which blender) ${builtins.toString blender-default-args} ''${@}
+          # && exec $(which blender) ${builtins.toString blender-default-args} ''${@}
+          # && $(which blender) ${builtins.toString blender-default-args} ''${@}
           # Works with or without exec; exec will replace bash init with blender, small process tree
           # Issue with launch loops? Nope; looks fine now.
       '';
@@ -191,11 +187,17 @@
           Available binaries:
           $(find ${path} -maxdepth 1 -executable -type f ! -size 0 -exec grep -IL . "{}" \; | sort)
 
+          # Maybe not quite there yet
+          # -rwxr-xr-x 1 nobody nogroup 153083464 Apr 29  2025 blender
+          # -rw-r--r-- 1 nobody nogroup      5626 Feb  5  2025 blender.desktop
+          # -rwxr-xr-x 1 nobody nogroup       389 Feb  5  2025 blender-launcher
+          # -rwxr-xr-x 1 nobody nogroup       728 Feb  5  2025 blender-softwaregl
+
           You are now in a Blender ${version} configured environment.
           Call "fhs" to setup File Hierarchy Standard.
 
-          DEFAULT_ARGS = "$DEFAULT_ARGS"
-          EXTRA_ARGS = "$EXTRA_ARGS"
+          DEFAULT_ARGS = "''${DEFAULT_ARGS}"
+          EXTRA_ARGS = "''${EXTRA_ARGS}"
         '';
         devshell.startup.fhs.text = ''
           # `inherit profile;` does not work for devshells.
@@ -209,21 +211,23 @@
           # automatically export all functions declared here:
           set -a
 
+          # Custom functions go in here
+
           blenderhelp() {
             set -x;
-            command blender $DEFAULT_ARGS --background --help;
+            command blender ''${DEFAULT_ARGS} --background --help;
             set +x;
           }
 
           blender() {
             set -x;
-            command blender $DEFAULT_ARGS "$@";
+            command blender ''${DEFAULT_ARGS} "''${@}";
             set +x;
           }
 
           blenderpy() {
             set -x;
-            command blender $DEFAULT_ARGS --background --python-console "$@";
+            command blender ''${DEFAULT_ARGS} --background --python-console "''${@}";
             set +x;
           }
 

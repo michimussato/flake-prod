@@ -14,58 +14,15 @@
       # Base Deps
       # For all Houdinis?
       pkgs-base = with pkgs; [
-        bash
-        ncurses5
-        xmessage
-        curl
-
-        libGLU
-        libGL
         alsa-lib
-        fontconfig
-        zlib
-        libpng
-        dbus
-        nss
-        nspr
-        expat
-        pciutils
+        libX11
+        libXrender
+        libXfixes
+        libXi
         libxkbcommon
-        libudev0-shim
-        tbb
-        xwayland
-        qt5.qtwayland
-        nettools  # needed by licensing tools
-        bintools  # needed for ld and other tools, so ctypes can find/load sos from python
-        ocl-icd  # needed for opencl
-        numactl  # needed by hfs ocl backend
-        zstd  # needed from 20.0
-
-        libice
-        libsm
-        libxmu
-        libxi
-        libxext
-        libx11
-        libxrender
-        libxcursor
-        libxfixes
-        libxcomposite
-        libxdamage
-        libxtst
-        libxcb
-        libxscrnsaver
-        libxrandr
-        libxcb-util
-        libxcb-image
-        libxcb-render-util
-        libxcb-cursor
-        libxcb-keysyms
-        libxcb-wm
-
-        libdrm
-        libxshmfence
-        libxkbfile
+        libSM
+        libICE
+        libGL
       ];
 
       # Houdini 21.0.792
@@ -75,10 +32,56 @@
       path = "${houdini-setup-base}/bin";
       # # Deps
       pkgs-deps-houdini = with pkgs; [
+        bash
+        ncurses5
+        xmessage
+        curl
+
+        libxmu
+        libxext
+        libxcursor
+        libxcomposite
+        libxdamage
+        libGLU
+
+        fontconfig
+        libpng
+        dbus
+        nss
+        nspr
+        expat
+        pciutils
+        libudev0-shim
+        tbb
+        xwayland
+        qt5.qtwayland
+        nettools  # needed by licensing tools
+        bintools  # needed for ld and other tools, so ctypes can find/load sos from python
+        ocl-icd  # needed for opencl
+        numactl  # needed by hfs ocl backend
+
+        libxscrnsaver
+        libxrandr
+        libxcb-util
+        libxtst
+
+        libdrm
+        libxshmfence
+        libxkbfile
+
+        libxcb
+        libxcb-image
+        libxcb-render-util
+        libxcb-cursor
+        libxcb-keysyms
+        libxcb-wm
+
+        zlib
+        zstd
       ] ++ pkgs-base;
 
       profile = ''
-        export PATH=${path}:$PATH
+        export PATH=${path}:''${PATH}
 
         # don't remember what this was for:
         # (does not seem to have an effect on the env anyway)
@@ -86,7 +89,7 @@
         # - https://noogle.dev/f/lib/makeLibraryPath/
         export LD_LIBRARY_PATH=${pkgs.lib.makeLibraryPath [
           pkgs.wayland
-        ]}:$LD_LIBRARY_PATH
+        ]}:''${LD_LIBRARY_PATH}
 
         # export QT_QPA_PLATFORM=xcb
         # export AYON_BLENDER_USE_SYSTEM_PATH=1
@@ -136,7 +139,7 @@
       # # This is the launch script for Blender 4.4.3
       # maybe we could use `/run/current-system/sw/bin/xdg-terminal "command"`
       runScript-houdini = pkgs.writeScriptBin "houdini-${version-dashed}-bin" ''
-        echo "Process ID:" $$
+        echo "Process ID:" ''${$}
 
         # Print all AYON_* environment variables with their values
         printenv | grep '^AYON_'
@@ -147,7 +150,7 @@
         ${pkgs.util-linux}/bin/findmnt --task 1 /mounts/data/sshfs > /dev/null
 
         # $? represents the last return code
-        if [ $? -gt 0 ]; then
+        if [ ''${?} -gt 0 ]; then
           echo -e "\nIs /data mounted?\n"
           echo "Exitting."
           exit 1
@@ -157,9 +160,9 @@
           && ${pkgs.lib.getBin (pkgs.glibc)}/bin/ldd $(which houdini-bin) | sort --ignore-leading-blanks --ignore-case | grep -E --color "\b(not found)\b|$" \
           && echo "Launching $(which houdini-bin)" \
           && echo "- with default args \"${builtins.toString houdini-default-args}\"" \
-          && echo "- with extra args \"$@\"" \
+          && echo "- with extra args \"''${@}\"" \
           && echo "..." \
-          && houdini-bin ${builtins.toString houdini-default-args} $@
+          && houdini-bin ${builtins.toString houdini-default-args} ''${@}
       '';
 
     houdini-default-args = [
@@ -207,21 +210,21 @@
           the process with houdini-bin. So call
           houdini-bin directly for an expected behavior.
 
-          houdini-bin $DEFAULT_ARGS $EXTRA_ARGS
+          houdini-bin ''${DEFAULT_ARGS} ''${EXTRA_ARGS}
           is NOT an equivalent to
-          houdini $DEFAULT_ARGS $EXTRA_ARGS
+          houdini ''${DEFAULT_ARGS} ''${EXTRA_ARGS}
           however, this may SOMEWHAT be
-          exec houdini $DEFAULT_ARGS $EXTRA_ARGS
+          exec houdini ''${DEFAULT_ARGS} ''${EXTRA_ARGS}
 
           USE *-bin executables!
 
           You are now in a Houdini ${version} configured environment.
           Call "fhs" to setup File Hierarchy Standard.
 
-          DEFAULT_ARGS = "$DEFAULT_ARGS"
-          EXTRA_ARGS = "$EXTRA_ARGS"
+          DEFAULT_ARGS = "''${DEFAULT_ARGS}"
+          EXTRA_ARGS = "''${EXTRA_ARGS}"
 
-          SESI_LMHOST = "$SESI_LMHOST"
+          SESI_LMHOST = "''${SESI_LMHOST}"
         '';
         devshell.startup.fhs.text = ''
           echo "Initializing Houdini..."
@@ -241,24 +244,14 @@
           # automatically export all functions declared here:
           set -a
 
+          # Custom functions go in here
+
           # override houdini with houdini-bin
           houdini() {
             set -x;
             command houdini-bin;
             set +x;
           }
-
-          # blender() {
-          #   set -x;
-          #   command blender $DEFAULT_ARGS "$@";
-          #   set +x;
-          # }
-
-          # blenderpy() {
-          #   set -x;
-          #   command blender $DEFAULT_ARGS --background --python-console "$@";
-          #   set +x;
-          # }
 
           set +a
         '';

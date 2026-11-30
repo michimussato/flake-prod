@@ -1,70 +1,32 @@
 # an example for github:numtide/devshell shells (see flake.nix also)
 
+# https://dev.to/arnu515/easy-development-environments-with-nix-and-nix-flakes-21mb
+
 { inputs, self, ... }:
 
 {
   imports = [ inputs.devshell.flakeModule ];
 
   perSystem =
-    { pkgs, ... }:
+    { pkgs, lib, ... }:
 
     let
       # Base Deps
       # For all Nukes?
       pkgs-base = with pkgs; [
         # This could probably need some cleanup
-        bash
-        ncurses5
-
-        libgssglue
-        libkrb5
-
-        glib
-        libxcrypt-legacy
-
-        libGLU
-        libGL
+        udev
         alsa-lib
-        fontconfig
-        zlib
-        libpng
-        dbus
-        nss
-        nspr
-        expat
-        pciutils
+        libX11
+        libXrender
+        libXfixes
+        libXi
         libxkbcommon
-        libudev0-shim
-        tbb
-        xwayland
-        qt5.qtwayland
-        nettools  # needed by licensing tools
-        bintools  # needed for ld and other tools, so ctypes can find/load sos from python
-        ocl-icd  # needed for opencl
-        numactl  # needed by hfs ocl backend
-        zstd  # needed from 20.0
-
-        libice
-        libsm
-        libxmu
-        libxi
-        libxext
-        libx11
-        libxrender
-        libxcursor
-        libxfixes
-        libxcomposite
-        libxdamage
-        libxtst
-        libxcb
-        libxscrnsaver
-        libxrandr
-        libxcb-util
-        libxcb-image
-        libxcb-render-util
-        libxcb-cursor
-        libxcb-keysyms
-        libxcb-wm
+        libSM
+        libICE
+        libGL
+        # wayland
+        # egl-wayland
       ];
 
       # Nuke
@@ -75,10 +37,55 @@
       path = "/data/share/tools/Nuke15.1v1-linux-x86_64";
       # # Deps
       pkgs-deps-nuke = with pkgs; [
+        bash
+        ncurses5
+        glib
+
+        libxmu
+        libxext
+        libxcursor
+        libxcomposite
+        libxdamage
+        libGLU
+
+        fontconfig
+        libpng
+        dbus
+        nss
+        nspr
+        expat
+        pciutils
+        libudev0-shim
+        tbb
+        xwayland
+        qt5.qtwayland
+        nettools  # needed by licensing tools
+        bintools  # needed for ld and other tools, so ctypes can find/load sos from python
+        ocl-icd  # needed for opencl
+        numactl  # needed by hfs ocl backend
+
+        libxscrnsaver
+        libxrandr
+        libxcb-util
+        libxtst
+
+        libgssglue
+        libkrb5
+        libxcrypt-legacy
+
+        libxcb
+        libxcb-image
+        libxcb-render-util
+        libxcb-cursor
+        libxcb-keysyms
+        libxcb-wm
+
+        zlib
+        zstd
       ] ++ pkgs-base;
 
       profile = ''
-        export PATH=${path}:$PATH
+        export PATH=${path}:''${PATH}
 
         # don't remember what this was for:
         # (does not seem to have an effect on the env anyway)
@@ -86,7 +93,7 @@
         # - https://noogle.dev/f/lib/makeLibraryPath/
         export LD_LIBRARY_PATH=${pkgs.lib.makeLibraryPath [
           pkgs.wayland
-        ]}:$LD_LIBRARY_PATH
+        ]}:''${LD_LIBRARY_PATH}
 
         # export QT_QPA_PLATFORM=xcb
         # export AYON_BLENDER_USE_SYSTEM_PATH=1
@@ -134,7 +141,7 @@
       # # This is the launch script for Blender 4.4.3
       # maybe we could use `/run/current-system/sw/bin/xdg-terminal "command"`
       runScript-nuke = pkgs.writeScriptBin "nuke-${version}${v}-bin" ''
-        echo "Process ID:" $$
+        echo "Process ID:" ''${$}
 
         # Print all AYON_* environment variables with their values
         printenv | grep '^AYON_'
@@ -145,19 +152,23 @@
         ${pkgs.util-linux}/bin/findmnt --task 1 /mounts/data/sshfs > /dev/null
 
         # $? represents the last return code
-        if [ $? -gt 0 ]; then
+        if [ ''${?} -gt 0 ]; then
           echo -e "\nIs /data mounted?\n"
-          echo "Exitting."
+          echo "Exitting..."
+          read -n 1 -r -s -p $'Press any key to continue...\n'
           exit 1
         fi
+
+        echo "PYTHONPATH = ''${PYTHONPATH}"
+        # PYTHONPATH = /data/share/tools/AYON-deps/addons/blender_1.1.9/ayon_blender/blender_addon:/data/share/tools/AYON-deps/addons/core_1.9.12/ayon_core/vendor/python:/data/share/tools/AYON-1.6.3-linux-rocky9/common:/data/share/tools/AYON-1.6.3-linux-rocky9/dependencies:/data/share/tools/AYON-deps/addons/aftereffects_0.3.7:/data/share/tools/AYON-deps/addons/applications_1.4.6:/data/share/tools/AYON-deps/addons/ayon_ocio_1.2.2:/data/share/tools/AYON-deps/addons/ayon_third_party_1.4.0:/data/share/tools/AYON-deps/addons/blender_1.1.9:/data/share/tools/AYON-deps/addons/celaction_0.2.5:/data/share/tools/AYON-deps/addons/cinema4d_0.2.0:/data/share/tools/AYON-deps/addons/clockify_0.2.2:/data/share/tools/AYON-deps/addons/core_1.9.12:/data/share/tools/AYON-deps/addons/deadline_0.7.3:/data/share/tools/AYON-deps/addons/equalizer_0.2.1:/data/share/tools/AYON-deps/addons/flame_1.4.3:/data/share/tools/AYON-deps/addons/fusion_0.4.2:/data/share/tools/AYON-deps/addons/harmony_0.5.4:/data/share/tools/AYON-deps/addons/hiero_0.6.3:/data/share/tools/AYON-deps/addons/houdini_0.10.7:/data/share/tools/AYON-deps/addons/kitsu_1.2.7:/data/share/tools/AYON-deps/addons/marvelous_designer_1.1.3:/data/share/tools/AYON-deps/addons/max_0.5.1:/data/share/tools/AYON-deps/addons/maya_0.6.12:/data/share/tools/AYON-deps/addons/mocha_1.1.0:/data/share/tools/AYON-deps/addons/motionbuilder_0.2.1:/data/share/tools/AYON-deps/addons/nuke_0.4.15:/data/share/tools/AYON-deps/addons/openrv_1.2.3:/data/share/tools/AYON-deps/addons/photoshop_0.4.7:/data/share/tools/AYON-deps/addons/premiere_0.2.3:/data/share/tools/AYON-deps/addons/resolve_0.6.3:/data/share/tools/AYON-deps/addons/silhouette_0.2.2:/data/share/tools/AYON-deps/addons/sitesync_1.3.2:/data/share/tools/AYON-deps/addons/slack_1.3.1:/data/share/tools/AYON-deps/addons/substancedesigner_0.2.1:/data/share/tools/AYON-deps/addons/substancepainter_0.3.6:/data/share/tools/AYON-deps/addons/timers_manager_0.2.0:/data/share/tools/AYON-deps/addons/traypublisher_0.4.5:/data/share/tools/AYON-deps/addons/tvpaint_0.4.3:/data/share/tools/AYON-deps/addons/unreal_0.4.0:/data/share/tools/AYON-deps/addons/zbrush_0.4.1:/data/share/tools/AYON-deps/dependency_packages/ayon_2609041250_linux-rocky9.zip/dependencies
 
         echo "Running ${pkgs.lib.getBin (pkgs.glibc)}/bin/ldd $(which Nuke${version})..." \
           && ${pkgs.lib.getBin (pkgs.glibc)}/bin/ldd $(which Nuke${version}) | sort --ignore-leading-blanks --ignore-case | grep -E --color "\b(not found)\b|$" \
           && echo "Launching $(which Nuke${version})" \
           && echo "- with default args \"${builtins.toString nuke-default-args}\"" \
-          && echo "- with extra args \"$@\"" \
+          && echo "- with extra args \"''${@}\"" \
           && echo "..." \
-          && Nuke${version} ${builtins.toString nuke-default-args} $@
+          && Nuke${version} ${builtins.toString nuke-default-args} ''${@}
       '';
 
       nuke-default-args = [
@@ -168,80 +179,7 @@
         "-V 2"
       ];
 
-
-
-
-#      pkgs-base = with pkgs; [
-#        # fhs shell
-#        (pkgs.buildFHSEnv {
-#          name = "fhs";
-#          runScript = "bash";
-#          # name = "houdini-${unwrapped.version}";
-#
-#          # # houdini spawns hserver (and other license tools) that is supposed to live beyond the lifespan of houdini process
-#          # dieWithParent = false;
-#
-#          # # houdini needs to communicate with hserver process that it seem to be checking to be present in running processes
-#          # unsharePid = false;
-#          targetPkgs = pkgs: (with pkgs; [
-#            # This could probably need some cleanup
-#            bash
-#            ncurses5
-#
-#            libgssglue
-#            libkrb5
-#
-#            glib
-#            libxcrypt-legacy
-#
-#            libGLU
-#            libGL
-#            alsa-lib
-#            fontconfig
-#            zlib
-#            libpng
-#            dbus
-#            nss
-#            nspr
-#            expat
-#            pciutils
-#            libxkbcommon
-#            libudev0-shim
-#            tbb
-#            xwayland
-#            qt5.qtwayland
-#            nettools  # needed by licensing tools
-#            bintools  # needed for ld and other tools, so ctypes can find/load sos from python
-#            ocl-icd  # needed for opencl
-#            numactl  # needed by hfs ocl backend
-#            zstd  # needed from 20.0
-#
-#            libice
-#            libsm
-#            libxmu
-#            libxi
-#            libxext
-#            libx11
-#            libxrender
-#            libxcursor
-#            libxfixes
-#            libxcomposite
-#            libxdamage
-#            libxtst
-#            libxcb
-#            libxscrnsaver
-#            libxrandr
-#            libxcb-util
-#            libxcb-image
-#            libxcb-render-util
-#            libxcb-cursor
-#            libxcb-keysyms
-#            libxcb-wm
-#
-#          ]);
-#        })
-#      ];
-    in
+  in
 
   {
     # https://determinate.systems/blog/nix-run/
@@ -274,10 +212,10 @@
           You are now in a Nuke ${version}${v} configured environment.
           Call "fhs" to setup File Hierarchy Standard.
 
-          DEFAULT_ARGS = "$DEFAULT_ARGS"
-          EXTRA_ARGS = "$EXTRA_ARGS"
+          DEFAULT_ARGS = "''${DEFAULT_ARGS}"
+          EXTRA_ARGS = "''${EXTRA_ARGS}"
 
-          foundry_LICENSE = "$foundry_LICENSE"
+          foundry_LICENSE = "''${foundry_LICENSE}"
         '';
         devshell.startup.fhs.text = ''
           # `inherit profile;` does not work for devshells.
@@ -291,12 +229,7 @@
           # automatically export all functions declared here:
           set -a
 
-          # # override houdini with houdini-bin
-          # houdini() {
-          #   set -x;
-          #   command houdini-bin;
-          #   set +x;
-          # }
+          # Custom functions go in here
 
           set +a
         '';
@@ -311,51 +244,7 @@
 #              "--ro-bind-try /run/opengl-driver/etc/OpenCL/vendors /etc/OpenCL/vendors" # this is the case of NixOS
 #              "--ro-bind-try /etc/OpenCL/vendors /etc/OpenCL/vendors" # this is the case of not NixOS
 #            ];
-        # runScript = pkgs.writeScript "houdini-wrapper" ''
-        #   # ncurses5 is needed by hfs ocl backend
-        #   # workaround for this issue: https://github.com/NixOS/nixpkgs/issues/89769
-        #   export LD_LIBRARY_PATH=/nix/store/qz68yx7v9zcpq490y6sb83v2dvygj4cr-ncurses-abi5-compat-6.6/lib:$LD_LIBRARY_PATH
-        #   exec "$@"
-        # '';
-        # set the environment variables that Qt apps expect
-#            shellHook = ''
-#              echo "You are now in a Houdini configured environment."
-#              # There must be a better way:
-#              # pkgs.ncurses5 ?
-#              # export LD_LIBRARY_PATH=/nix/store/qz68yx7v9zcpq490y6sb83v2dvygj4cr-ncurses-abi5-compat-6.6/lib:$LD_LIBRARY_PATH
-#              fhs
-#            '';
       };
     };
-
-
-
-
-
-
-#    devshells = {
-#
-#      nuke-base = {
-#        packages = pkgs-base;
-#        name = "nuke-base";
-#        motd = ''
-#          You are now in a Nuke (base) configured environment.
-#        '';
-#        devshell.startup.fhs.text = ''
-#          exec fhs
-#        '';
-#        # Custom Env:
-#        env = [
-#          {
-#            name = "DEV_SHELL";
-#            value = "nuke-base";
-#          }
-#          {
-#            name = "foundry_LICENSE";
-#            value = "5053@miniboss.meemoo.lan";
-#          }
-#        ];
-#      };
-#    };
   };
 }
