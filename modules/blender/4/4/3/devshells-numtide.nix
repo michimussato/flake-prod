@@ -26,6 +26,9 @@
         libGL
         wayland
         egl-wayland
+
+        glibc
+        which
       ];
 
       # Blender 4.4.3
