@@ -1,4 +1,7 @@
-
+<!-- TOC -->
+* [Test: Manually setting PYTHONPATH](#test-manually-setting-pythonpath)
+  * [Known Issues](#known-issues)
+<!-- TOC -->
 
 ---
 
