@@ -1,4 +1,5 @@
 <!-- TOC -->
+* [Update locally cached Flake](#update-locally-cached-flake)
 * [devShells](#devshells)
 * [LDD (Shared Libraries)](#ldd-shared-libraries)
 * [Shared Objects](#shared-objects)
@@ -10,6 +11,13 @@
 <!-- TOC -->
 
 ---
+
+# Update locally cached Flake
+
+```shell
+nix flake update --flake github:michimussato/flake-prod
+nix flake update --flake /home/michael/git/repos/flake-prod
+```
 
 # devShells
 
