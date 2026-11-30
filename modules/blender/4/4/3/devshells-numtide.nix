@@ -121,7 +121,8 @@
         # We can't use `readlink /data` in the container
         # echo "/data points to: $(readlink /data)"
 
-        ${pkgs.util-linux}/bin/findmnt --task 1 /mounts/data/sshfs > /dev/null
+        # Test
+        ${pkgs.util-linux}/bin/findmnt --task 1 /mounts/data/sshfs || ${pkgs.util-linux}/bin/findmnt --task 1 /data > /dev/null
 
         # ''${?} represents the last return code
         if [ ''${?} -gt 0 ]; then
