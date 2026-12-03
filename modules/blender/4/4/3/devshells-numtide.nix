@@ -69,6 +69,7 @@
       ] ++ pkgs-base;
       pkgs-deps-blender-xvfb = with pkgs; [
         mesa
+        xvfb-run
       ] ++ pkgs-deps-blender;
 
       profile = ''
@@ -183,7 +184,13 @@
         echo "Launching Blender 4.4.3 with xvfb..."
 
         stat /run/opengl-{driver,driver-32} > /dev/null \
-            || echo "/run/opengl-driver not found."
+            || echo "/run/opengl-driver not found." # does that mean return code 0?
+
+        # 2026-12-03 14:21:02:  0: STDOUT: stat: cannot statx '/run/opengl-driver': No such file or directory
+        # 2026-12-03 14:21:02:  0: STDOUT: stat: cannot statx '/run/opengl-driver-32': No such file or directory
+        # 2026-12-03 14:21:02:  0: STDOUT: Launching Blender 4.4.3 with xvfb...
+        # 2026-12-03 14:21:02:  0: STDOUT: /run/opengl-driver not found.
+        # 2026-12-03 14:21:02:  0: STDOUT: /run/opengl-driver successfully found. Ready to go...
 
         if [ ''${?} -gt 0 ]; then
           # echo "/run/opengl-driver not found."
