@@ -180,6 +180,20 @@
       # # This is the xvfb wrapper script to launch headless OpenGL apps
       runScript-blender-xvfb = pkgs.writeScriptBin "blender-${version-dashed}-xvfb-bin" ''
         echo "Launching Blender 4.4.3 with xvfb..."
+
+        stat /run/opengl-{driver,driver-32} > /dev/null \
+            || echo "/run/opengl-driver not found."
+
+        if [ ''${?} -gt 0 ]; then
+          # echo "/run/opengl-driver not found."
+          echo "Install mesa/mesa-utils or mount"
+          echo "- /run/opengl-driver"
+          echo "- /run/opengl-driver-32"
+          echo "Exitting..."
+          read -n 1 -r -s -p $'Press any key to continue...\n'
+          exit 1
+        fi
+
         # ${pkgs.lib.getExe (pkgs.xvfb-run)} ${pkgs.mesa-demos}/bin/glxgears ''${@}
         exec ${pkgs.lib.getExe (pkgs.xvfb-run)} ${pkgs.lib.getExe (runScript-blender)} ''${@}
       '';
