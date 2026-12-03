@@ -192,6 +192,8 @@
           echo "Exitting..."
           read -n 1 -r -s -p $'Press any key to continue...\n'
           exit 1
+        else
+          echo "/run/opengl-driver successfully found. Ready to go..."
         fi
 
         # ${pkgs.lib.getExe (pkgs.xvfb-run)} ${pkgs.mesa-demos}/bin/glxgears ''${@}
