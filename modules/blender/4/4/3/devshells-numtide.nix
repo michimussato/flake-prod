@@ -13,6 +13,8 @@
     let
       # Base Deps
       # For all Blenders?
+      # Can we have a stripped down pkgs list for
+      # commandline rendering
       pkgs-base = with pkgs; [
         udev
         alsa-lib
@@ -60,6 +62,10 @@
         zstd
         dbus
         libc
+
+        # for xvfb
+        mesa
+        xvfb-run
       ] ++ pkgs-base;
 
       profile = ''
