@@ -116,7 +116,7 @@
         name = "blender-${version-dashed}-xvfb-package";
         inherit profile;
         runScript = pkgs.lib.getExe runScript-blender-xvfb;
-        targetPkgs = pkgs: (ppkgs-deps-blender-xvfb);
+        targetPkgs = pkgs: (pkgs-deps-blender-xvfb);
       };
 
       pkgs-dev-blender = (with pkgs; [
