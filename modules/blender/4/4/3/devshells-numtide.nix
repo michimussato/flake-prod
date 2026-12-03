@@ -151,7 +151,8 @@
         # echo "/data points to: $(readlink /data)"
 
         # Test
-        ${pkgs.util-linux}/bin/findmnt --task 1 /mounts/data/sshfs || ${pkgs.util-linux}/bin/findmnt --task 1 /data > /dev/null
+        # ${pkgs.util-linux}/bin/findmnt --task 1 /mounts/data/sshfs || ${pkgs.util-linux}/bin/findmnt --task 1 /data > /dev/null
+        ${pkgs.util-linux}/bin/findmnt --task 1 /data > /dev/null
 
         # ''${?} represents the last return code
         if [ ''${?} -gt 0 ]; then
