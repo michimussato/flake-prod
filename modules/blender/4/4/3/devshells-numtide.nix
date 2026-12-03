@@ -103,6 +103,13 @@
         targetPkgs = pkgs: (pkgs-deps-blender);
       };
 
+      fhs-blender-xvfb = pkgs.buildFHSEnv {
+        name = "blender-${version-dashed}-xvfb-package";
+        inherit profile;
+        runScript = pkgs.lib.getExe runScript-blender-xvfb;
+        targetPkgs = pkgs: (pkgs-deps-blender);
+      };
+
       pkgs-dev-blender = (with pkgs; [
         # fhs shell
         (pkgs.buildFHSEnv {
@@ -152,6 +159,13 @@
           # Issue with launch loops? Nope; looks fine now.
       '';
 
+      # # This is the xvfb wrapper script to launch headless OpenGL apps
+      runScript-blender-xvfb = pkgs.writeScriptBin "blender-${version-dashed}-xvfb-bin" ''
+        echo "Launching Blender 4.4.3 with xvfb..."
+        # ${pkgs.lib.getExe (pkgs.xvfb-run)} ${pkgs.mesa-demos}/bin/glxgears ''${@}
+        exec ${pkgs.lib.getExe (pkgs.xvfb-run)} ${pkgs.lib.getExe (runScript-blender)} ''${@}
+      '';
+
     blender-default-args = [
       "--python-use-system-env"
       "--enable-autoexec"
@@ -169,6 +183,7 @@
     # A simple executable package
     packages = {
       "blender-${version-dashed}-package" = fhs-blender;
+      "blender-${version-dashed}-package-xvfb" = fhs-blender-xvfb;
     };
 
     # https://discourse.nixos.org/t/flakes-way-of-creating-a-fhs-environment/20821
@@ -180,6 +195,11 @@
         type = "app";
         program = self.packages.${pkgs.stdenv.hostPlatform.system}."blender-${version-dashed}-package";
         meta.description = "Launch Blender ${version}";
+      };
+      "blender-${version-dashed}-app-xvfb" = {
+        type = "app";
+        program = self.packages.${pkgs.stdenv.hostPlatform.system}."blender-${version-dashed}-package-xvfb";
+        meta.description = "Launch Blender ${version} using xvfb";
       };
     };
 
