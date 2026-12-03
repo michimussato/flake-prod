@@ -67,6 +67,9 @@
         mesa
         xvfb-run
       ] ++ pkgs-base;
+      pkgs-deps-blender-xvfb = with pkgs; [
+        mesa
+      ] ++ pkgs-deps-blender;
 
       profile = ''
         export PATH=${path}:''${PATH}
@@ -113,7 +116,7 @@
         name = "blender-${version-dashed}-xvfb-package";
         inherit profile;
         runScript = pkgs.lib.getExe runScript-blender-xvfb;
-        targetPkgs = pkgs: (pkgs-deps-blender);
+        targetPkgs = pkgs: (ppkgs-deps-blender-xvfb);
       };
 
       pkgs-dev-blender = (with pkgs; [
@@ -122,6 +125,15 @@
           name = "fhs";
           runScript = "bash";
           targetPkgs = pkgs: (pkgs-deps-blender);
+        })
+      ]);
+
+      pkgs-dev-blender-xvfb = (with pkgs; [
+        # fhs shell
+        (pkgs.buildFHSEnv {
+          name = "fhs-xvfb";
+          runScript = "bash";
+          targetPkgs = pkgs: (pkgs-deps-blender-xvfb);
         })
       ]);
 
