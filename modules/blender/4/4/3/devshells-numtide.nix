@@ -172,9 +172,9 @@
           && echo "- with default args \"${builtins.toString blender-default-args}\"" \
           && echo "- with extra args \"''${@}\"" \
           && echo "..." \
-          && exec $(${pkgs.lib.getExe (pkgs.which)} blender) ${builtins.toString blender-default-args} ''${@}
-          # && exec $(${pkgs.lib.getExe (pkgs.which)} blender) ${builtins.toString blender-default-args} ''${@}
-          # && $(${pkgs.lib.getExe (pkgs.which)} blender) ${builtins.toString blender-default-args} ''${@}
+          && exec $(${pkgs.lib.getExe (pkgs.which)} blender) ${builtins.toString blender-default-args} "''${@}"
+          # && exec $(${pkgs.lib.getExe (pkgs.which)} blender) ${builtins.toString blender-default-args} "''${@}"
+          # && $(${pkgs.lib.getExe (pkgs.which)} blender) ${builtins.toString blender-default-args} "''${@}"
           # Works with or without exec; exec will replace bash init with blender, small process tree
           # Issue with launch loops? Nope; looks fine now.
       '';
