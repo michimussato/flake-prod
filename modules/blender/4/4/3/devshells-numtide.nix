@@ -210,8 +210,15 @@
           echo "/run/opengl-driver successfully found. Ready to go..."
         fi
 
+        # 2026-12-05 11:11:42:  0: STDOUT: Blender quit
+        #2026-12-05 11:11:42:  0: STDOUT: Error: Not freed memory blocks: 9, total unfreed memory 0.004154 MB
+        #2026-12-05 11:11:42:  0: STDOUT: /nix/store/hgkrxr4qy9a8hz9crjvw865bc191fir9-xvfb-run-1+g87f6705/bin/.xvfb-run-wrapped: line 186: kill: (4986) - No such process
+        #2026-12-05 11:11:43:  0: INFO: Process exit code: 1
+        #
+        # try with --auto-display
+
         # ${pkgs.lib.getExe (pkgs.xvfb-run)} ${pkgs.mesa-demos}/bin/glxgears ''${@}
-        exec ${pkgs.lib.getExe (pkgs.xvfb-run)} ${pkgs.lib.getExe (runScript-blender)} ''${@}
+        exec ${pkgs.lib.getExe (pkgs.xvfb-run)} --auto-display ${pkgs.lib.getExe (runScript-blender)} ''${@}
       '';
 
     blender-default-args = [
