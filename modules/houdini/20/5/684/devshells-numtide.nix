@@ -144,18 +144,7 @@
         # Print all AYON_* environment variables with their values
         printenv | grep '^AYON_'
 
-        # We can't use `readlink /data` in the container
-        # echo "/data points to: $(readlink /data)"
-
-        ${pkgs.util-linux}/bin/findmnt --task 1 /mounts/data/sshfs > /dev/null
-
-        # ''${?} represents the last return code
-        if [ ''${?} -gt 0 ]; then
-          echo -e "\nIs /data mounted?\n"
-          echo "Exitting..."
-          read -n 1 -r -s -p $'Press any key to continue...\n'
-          exit 1
-        fi
+        pkg-check-data-mounted
 
         echo "Running ${pkgs.lib.getBin (pkgs.glibc)}/bin/ldd $(which houdini-bin)..." \
           && ${pkgs.lib.getBin (pkgs.glibc)}/bin/ldd $(which houdini-bin) | sort --ignore-leading-blanks --ignore-case | grep -E --color "\b(not found)\b|$" \
