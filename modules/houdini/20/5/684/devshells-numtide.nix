@@ -79,6 +79,10 @@
         zlib
         zstd
       ] ++ pkgs-base;
+      pkgs-deps-houdini-xvfb = with pkgs; [
+        mesa
+        xvfb-run
+      ] ++ pkgs-deps-houdini;
 
       profile = ''
         export PATH=${path}:''${PATH}
@@ -104,8 +108,6 @@
 
       fhs-houdini = pkgs.buildFHSEnv {
         name = "houdini-${version-dashed}-package";
-        # /data/share/tools/blender-4.4.3-linux-x64/blender
-        # bash: /data/share/tools/blender-4.4.3-linux-x64/blender: Permission denied
         inherit profile;
 
         runScript = pkgs.lib.getExe runScript-houdini;
@@ -136,6 +138,15 @@
         })
       ]);
 
+      pkgs-dev-houdini-xvfb = (with pkgs; [
+        # fhs shell
+        (pkgs.buildFHSEnv {
+          name = "fhs-xvfb";
+          runScript = "bash";
+          targetPkgs = pkgs: (pkgs-deps-houdini-xvfb);
+        })
+      ]);
+
       # # This is the launch script for Blender 4.4.3
       # maybe we could use `/run/current-system/sw/bin/xdg-terminal "command"`
       runScript-houdini = pkgs.writeScriptBin "houdini-${version-dashed}-bin" ''
@@ -144,15 +155,43 @@
         # Print all AYON_* environment variables with their values
         printenv | grep '^AYON_'
 
-        pkg-check-data-mounted
+        check-data-mounted || echo "Warning: check-data-mounted script is not available. Skipped."
 
-        echo "Running ${pkgs.lib.getBin (pkgs.glibc)}/bin/ldd $(which houdini-bin)..." \
-          && ${pkgs.lib.getBin (pkgs.glibc)}/bin/ldd $(which houdini-bin) | sort --ignore-leading-blanks --ignore-case | grep -E --color "\b(not found)\b|$" \
-          && echo "Launching $(which houdini-bin)" \
+        # maybe wrap this in a script that can be used by all DCCs of this family
+        echo "Running ${pkgs.lib.getBin (pkgs.glibc)}/bin/ldd $(${pkgs.lib.getExe (pkgs.which)} houdini-bin)..." \
+          && ${pkgs.lib.getBin (pkgs.glibc)}/bin/ldd $(${pkgs.lib.getExe (pkgs.which)} houdini-bin) | sort --ignore-leading-blanks --ignore-case | grep -E --color "\b(not found)\b|$" \
+          && echo "Launching $(${pkgs.lib.getExe (pkgs.which)} houdini-bin)" \
           && echo "- with default args \"${builtins.toString houdini-default-args}\"" \
           && echo "- with extra args \"''${@}\"" \
           && echo "..." \
-          && houdini-bin ${builtins.toString houdini-default-args} ''${@}
+          && exec $(${pkgs.lib.getExe (pkgs.which)} houdini-bin) ${builtins.toString houdini-default-args} "''${@}"
+      '';
+
+      # # This is the xvfb wrapper script to launch headless OpenGL apps
+      runScript-houdini-xvfb = pkgs.writeScriptBin "houdini-${version-dashed}-xvfb-bin" ''
+        echo "Launching Houdini ${version} with xvfb..."
+
+        UMASK=000
+        echo "Setting umask for job to ''${UMASK}"
+        umask ''${UMASK}
+
+        stat /run/opengl-{driver,driver-32} > /dev/null \
+            || echo "/run/opengl-driver not found." # does that mean return code 0?
+
+        if [ ''${?} -gt 0 ]; then
+          # echo "/run/opengl-driver not found."
+          echo "Install mesa/mesa-utils or mount"
+          echo "- /run/opengl-driver"
+          echo "- /run/opengl-driver-32"
+          echo "Exitting..."
+          read -n 1 -r -s -p $'Press any key to continue...\n'
+          exit 1
+        else
+          echo "/run/opengl-driver successfully found. Ready to go..."
+        fi
+
+        # ${pkgs.lib.getExe (pkgs.xvfb-run)} ${pkgs.mesa-demos}/bin/glxgears ''${@}
+        exec ${pkgs.lib.getExe (pkgs.xvfb-run)} --auto-display ${pkgs.lib.getExe (runScript-houdini)} ''${@}
       '';
 
     houdini-default-args = [
@@ -166,6 +205,7 @@
     # A simple executable package
     packages = {
       "houdini-${version-dashed}-package" = fhs-houdini;
+      "houdini-${version-dashed}-package-xvfb" = fhs-houdini-xvfb;
     };
 
     # https://discourse.nixos.org/t/flakes-way-of-creating-a-fhs-environment/20821
@@ -177,6 +217,11 @@
         type = "app";
         program = self.packages.${pkgs.stdenv.hostPlatform.system}."houdini-${version-dashed}-package";
         meta.description = "Launch Houdini ${version}";
+      };
+      "houdini-${version-dashed}-app-xvfb" = {
+        type = "app";
+        program = self.packages.${pkgs.stdenv.hostPlatform.system}."houdini-${version-dashed}-package-xvfb";
+        meta.description = "Launch Houdini ${version} using xvfb";
       };
     };
 
