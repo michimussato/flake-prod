@@ -28,10 +28,6 @@
         libGL
         wayland
         egl-wayland
-
-#        glibc
-#
-#        mesa
       ];
 
       # Blender 4.4.3
@@ -151,11 +147,6 @@
         # We can't use `readlink /data` in the container
         # echo "/data points to: $(readlink /data)"
 
-        # minions:
-        # 2026-12-11 10:41:34:  0: STDOUT: /nix/store/91mgf60404vq3j8fhabbhws0zrfh37k2-blender-4-4-3-bin/bin/blender-4-4-3-bin: line 11: pkg-check-data-mounted: command not found
-        # lenovo:
-        # /nix/store/91mgf60404vq3j8fhabbhws0zrfh37k2-blender-4-4-3-bin/bin/blender-4-4-3-bin: line 11: pkg-check-data-mounted: command not found
-        # pkg-check-data-mounted
         check-data-mounted || echo "Warning: check-data-mounted script is not available. Skipped."
 
         echo "PYTHONPATH = ''${PYTHONPATH}"
@@ -179,9 +170,11 @@
       runScript-blender-xvfb = pkgs.writeScriptBin "blender-${version-dashed}-xvfb-bin" ''
         echo "Launching Blender ${version} with xvfb..."
 
-        UMASK=000
-        echo "Setting umask for job to ''${UMASK}"
-        umask ''${UMASK}
+        UMASK_WORKERS=0000
+        echo "Current umask: $(umask)"
+        echo "Setting umask for job to ''${UMASK_WORKERS}"
+        umask ''${UMASK_WORKERS}
+        echo "New umask: $(umask) ($(umask -S))"
 
         stat /run/opengl-{driver,driver-32} > /dev/null \
             || echo "/run/opengl-driver not found." # does that mean return code 0?
