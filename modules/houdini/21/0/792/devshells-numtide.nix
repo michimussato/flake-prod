@@ -129,6 +129,13 @@
         unsharePid = false;
       };
 
+      fhs-houdini-xvfb = pkgs.buildFHSEnv {
+        name = "houdini-${version-dashed}-xvfb-package";
+        inherit profile;
+        runScript = pkgs.lib.getExe runScript-houdini-xvfb;
+        targetPkgs = pkgs: (pkgs-deps-houdini-xvfb);
+      };
+
       pkgs-dev-houdini = (with pkgs; [
         # fhs shell
         (pkgs.buildFHSEnv {

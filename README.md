@@ -122,3 +122,8 @@ nix run github:michimussato/flake-prod#<app>
 │       └───blender-5-2-1-app: app: Launch Blender 5.2.1
 [...]
 ```
+
+# Flake Checks
+
+`nix flake show`
+`nix flake check`
