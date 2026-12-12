@@ -162,16 +162,21 @@
         # Print all AYON_* environment variables with their values
         printenv | grep '^AYON_'
 
-        check-data-mounted || echo "Warning: check-data-mounted script is not available. Skipped."
+        echo "PYTHONPATH = ''${PYTHONPATH}"
+
+        EXECUTABLE="houdini-bin"
+
+        # Testing if we can find the required executable
+        ${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE} 2> /dev/null || echo "Error: Can't continue. Is /data mounted?" && exit 127
 
         # maybe wrap this in a script that can be used by all DCCs of this family
-        echo "Running ${pkgs.lib.getBin (pkgs.glibc)}/bin/ldd $(${pkgs.lib.getExe (pkgs.which)} houdini-bin)..." \
-          && ${pkgs.lib.getBin (pkgs.glibc)}/bin/ldd $(${pkgs.lib.getExe (pkgs.which)} houdini-bin) | sort --ignore-leading-blanks --ignore-case | grep -E --color "\b(not found)\b|$" \
-          && echo "Launching $(${pkgs.lib.getExe (pkgs.which)} houdini-bin)" \
+        echo "Running ${pkgs.lib.getBin (pkgs.glibc)}/bin/ldd $(${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE})..." \
+          && ${pkgs.lib.getBin (pkgs.glibc)}/bin/ldd $(${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE}) | sort --ignore-leading-blanks --ignore-case | grep -E --color "\b(not found)\b|$" \
+          && echo "Launching $(${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE})" \
           && echo "- with default args \"${builtins.toString houdini-default-args}\"" \
           && echo "- with extra args \"''${@}\"" \
           && echo "..." \
-          && exec $(${pkgs.lib.getExe (pkgs.which)} houdini-bin) ${builtins.toString houdini-default-args} "''${@}"
+          && exec $(${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE}) ${builtins.toString houdini-default-args} "''${@}"
       '';
 
       # # This is the xvfb wrapper script to launch headless OpenGL apps

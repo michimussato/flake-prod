@@ -58,10 +58,6 @@
         zstd
         dbus
         libc
-
-        # for xvfb
-        # mesa
-        # xvfb-run
       ] ++ pkgs-base;
       pkgs-deps-blender-xvfb = with pkgs; [
         mesa
@@ -147,21 +143,28 @@
         # We can't use `readlink /data` in the container
         # echo "/data points to: $(readlink /data)"
 
-        check-data-mounted || echo "Warning: check-data-mounted script is not available. Skipped."
+        # sudo: The "no new privileges" flag is set, which prevents sudo from running as root.
+        # sudo: If sudo is running in a container, you may need to adjust the container configuration to disable the flag.
+        # check-data-mounted || echo "Warning: check-data-mounted script is not available. Skipped."
 
         echo "PYTHONPATH = ''${PYTHONPATH}"
         # PYTHONPATH = /data/share/tools/AYON-deps/addons/blender_1.1.9/ayon_blender/blender_addon:/data/share/tools/AYON-deps/addons/core_1.9.12/ayon_core/vendor/python:/data/share/tools/AYON-1.6.3-linux-rocky9/common:/data/share/tools/AYON-1.6.3-linux-rocky9/dependencies:/data/share/tools/AYON-deps/addons/aftereffects_0.3.7:/data/share/tools/AYON-deps/addons/applications_1.4.6:/data/share/tools/AYON-deps/addons/ayon_ocio_1.2.2:/data/share/tools/AYON-deps/addons/ayon_third_party_1.4.0:/data/share/tools/AYON-deps/addons/blender_1.1.9:/data/share/tools/AYON-deps/addons/celaction_0.2.5:/data/share/tools/AYON-deps/addons/cinema4d_0.2.0:/data/share/tools/AYON-deps/addons/clockify_0.2.2:/data/share/tools/AYON-deps/addons/core_1.9.12:/data/share/tools/AYON-deps/addons/deadline_0.7.3:/data/share/tools/AYON-deps/addons/equalizer_0.2.1:/data/share/tools/AYON-deps/addons/flame_1.4.3:/data/share/tools/AYON-deps/addons/fusion_0.4.2:/data/share/tools/AYON-deps/addons/harmony_0.5.4:/data/share/tools/AYON-deps/addons/hiero_0.6.3:/data/share/tools/AYON-deps/addons/houdini_0.10.7:/data/share/tools/AYON-deps/addons/kitsu_1.2.7:/data/share/tools/AYON-deps/addons/marvelous_designer_1.1.3:/data/share/tools/AYON-deps/addons/max_0.5.1:/data/share/tools/AYON-deps/addons/maya_0.6.12:/data/share/tools/AYON-deps/addons/mocha_1.1.0:/data/share/tools/AYON-deps/addons/motionbuilder_0.2.1:/data/share/tools/AYON-deps/addons/nuke_0.4.15:/data/share/tools/AYON-deps/addons/openrv_1.2.3:/data/share/tools/AYON-deps/addons/photoshop_0.4.7:/data/share/tools/AYON-deps/addons/premiere_0.2.3:/data/share/tools/AYON-deps/addons/resolve_0.6.3:/data/share/tools/AYON-deps/addons/silhouette_0.2.2:/data/share/tools/AYON-deps/addons/sitesync_1.3.2:/data/share/tools/AYON-deps/addons/slack_1.3.1:/data/share/tools/AYON-deps/addons/substancedesigner_0.2.1:/data/share/tools/AYON-deps/addons/substancepainter_0.3.6:/data/share/tools/AYON-deps/addons/timers_manager_0.2.0:/data/share/tools/AYON-deps/addons/traypublisher_0.4.5:/data/share/tools/AYON-deps/addons/tvpaint_0.4.3:/data/share/tools/AYON-deps/addons/unreal_0.4.0:/data/share/tools/AYON-deps/addons/zbrush_0.4.1:/data/share/tools/AYON-deps/dependency_packages/ayon_2609041250_linux-rocky9.zip/dependencies
 
+        EXECUTABLE="blender"
+
+        # Testing if we can find the required executable
+        ${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE} 2> /dev/null || echo "Error: Can't continue. Is /data mounted?" && exit 127
+
         # maybe wrap this in a script that can be used by all DCCs of this family
-        echo "Running ${pkgs.lib.getBin (pkgs.glibc)}/bin/ldd $(${pkgs.lib.getExe (pkgs.which)} blender)..." \
-          && ${pkgs.lib.getBin (pkgs.glibc)}/bin/ldd $(${pkgs.lib.getExe (pkgs.which)} blender) | sort --ignore-leading-blanks --ignore-case | grep -E --color "\b(not found)\b|$" \
-          && echo "Launching $(${pkgs.lib.getExe (pkgs.which)} blender)" \
+        echo "Running ${pkgs.lib.getBin (pkgs.glibc)}/bin/ldd $(${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE})..." \
+          && ${pkgs.lib.getBin (pkgs.glibc)}/bin/ldd $(${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE}) | sort --ignore-leading-blanks --ignore-case | grep -E --color "\b(not found)\b|$" \
+          && echo "Launching $(${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE})" \
           && echo "- with default args \"${builtins.toString blender-default-args}\"" \
           && echo "- with extra args \"''${@}\"" \
           && echo "..." \
-          && exec $(${pkgs.lib.getExe (pkgs.which)} blender) ${builtins.toString blender-default-args} "''${@}"
-          # && exec $(${pkgs.lib.getExe (pkgs.which)} blender) ${builtins.toString blender-default-args} "''${@}"
-          # && $(${pkgs.lib.getExe (pkgs.which)} blender) ${builtins.toString blender-default-args} "''${@}"
+          && exec $(${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE}) ${builtins.toString blender-default-args} "''${@}"
+          # && exec $(${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE}) ${builtins.toString blender-default-args} "''${@}"
+          # && $(${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE}) ${builtins.toString blender-default-args} "''${@}"
           # Works with or without exec; exec will replace bash init with blender, small process tree
           # Issue with launch loops? Nope; looks fine now.
       '';
@@ -175,6 +178,37 @@
         echo "Setting umask for job to ''${UMASK_WORKERS}"
         umask ''${UMASK_WORKERS}
         echo "New umask: $(umask) ($(umask -S))"
+        # 2026-12-11 11:53:21:  0: STDOUT: Current umask: 0022
+        # 2026-12-11 11:53:21:  0: STDOUT: Setting umask for job to 0000
+        # 2026-12-11 11:53:21:  0: STDOUT: New umask: 0000 (u=rwx,g=rwx,o=rwx)
+        #
+        # => Seems fine now:
+        #    drwxr-xr-x  5 root root 4096 Dec 10 22:51 LaEstrategiaDelCaracol_MainRender_v002
+        # => drwxrwxrwx  2 root root 4096 Dec 11 11:53 LaEstrategiaDelCaracol_MainRender_v003
+        #
+        #
+        # renders on lenovo will have different permissions (rendered as michael:users (1001:100)
+        # user@miniboss:/$ ls -al /data/share/projects/ayon/MovieNight/shot/work/rendering/render/LaEstrategiaDelCaracol_MainRender_v003/Poster
+        # total 156156
+        # drwxrwxrwx 2 root root    4096 Dec 11 19:41 .
+        # drwxrwxrwx 5 root root    4096 Dec 11 12:11 ..
+        # -rw-rw-rw- 1 root root 3895910 Dec 11 13:22 Image1001.png
+        # [...]
+        # -rw-rw-r-- 1 user user 3895910 Dec 11 18:56 Image1003.png
+        # -rw-rw-rw- 1 root root 3895910 Dec 11 19:29 Image1004.png
+        # [...]
+        # maybe render with sudo? => launch worker as root (dangerous?)
+        #
+        # [michael@lenovo /] $ ls -al /data/share/projects/ayon/MovieNight/shot/work/rendering/render/LaEstrategiaDelCaracol_MainRender_v003/Poster
+        # total 163752
+        # drwxrwxrwx 1 1000 1000    4096 Dec 11 20:44 .
+        # drwxrwxrwx 1 1000 1000    4096 Dec 11 13:11 ..
+        # -rw-rw-rw- 1 1000 1000 3895910 Dec 11 14:22 Image1001.png
+        # [...]
+        # -rw-rw-r-- 1 1000 1000 3895910 Dec 11 19:56 Image1003.png
+        # -rw-rw-rw- 1 1000 1000 3895910 Dec 11 20:29 Image1004.png
+        # [...]
+
 
         stat /run/opengl-{driver,driver-32} > /dev/null \
             || echo "/run/opengl-driver not found." # does that mean return code 0?
@@ -218,6 +252,50 @@
       "--debug-cycles"
       "--debug-ffmpeg"
     ];
+
+    # Render on Farm
+    # use `-f <STARTFRAME>..<ENDFRAME>`?
+    # Find the best way so that we get the result
+    # expected when we specify ChunkSize and Frames in
+    # a Deadline JobInfo file
+    #
+    # it seems that we MUST NOT specify frame jumping ourselves then:
+    # "Frames": "1001-1059",
+    # instead of something like
+    # "Frames": "1001-1059x16,1001-1059x8,1001-1059x4,1001-1059x2,1001-1059x1",
+    #
+    # `--render-frame 1001`
+    # 28:00:  0: STDOUT: blender: error: the following arguments are required: --frame-start
+    #
+    # This works (but only renders the start frames):
+    # `--frame-start 1001 --frame-end 1002`
+    #
+    # So probably this:
+    # `--frame-start 1001 --frame-end 1002 --render-anim`
+    #
+    #
+    #
+    #
+    # Options:
+    # -a or --render-anim
+    # 	Render frames from start to end (inclusive).
+    #
+    # -S or --scene <name>
+    # 	Set the active scene <name> for rendering.
+    #
+    # -f or --render-frame <frame> <= NOT AVAILABLE IN BLENDER 4.4/4.5
+    # 	Render frame <frame> and save it.
+    #
+    # 	* +<frame> start frame relative, -<frame> end frame relative.
+    # 	* A comma separated list of frames can also be used (no spaces).
+    # 	* A range of frames can be expressed using '..' separator between the first and last frames (inclusive).
+    #
+    #
+    # -s or --frame-start <frame>
+    # 	Set start to frame <frame>, supports +/- for relative frames too.
+    #
+    # -e or --frame-end <frame>
+    # 	Set end to frame <frame>, supports +/- for relative frames too.
 
   in
 
