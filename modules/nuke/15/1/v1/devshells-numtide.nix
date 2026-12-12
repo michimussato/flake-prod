@@ -163,15 +163,23 @@
       runScript-nuke = pkgs.writeScriptBin "nuke-${version}${v}-bin" ''
         echo "Process ID:" ''${$}
 
-        # Print all AYON_* environment variables with their values
-        printenv | grep '^AYON_'
-
-        echo "PYTHONPATH = ''${PYTHONPATH}"
-
         EXECUTABLE="Nuke${version}"
 
         # Testing if we can find the required executable
-        ${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE} 2> /dev/null || echo "Error: Can't continue. Is /data mounted?" && exit 127
+        ${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE} 2> /dev/null
+        RESULT=''${?}
+        case ''${RESULT} in
+          0)
+            echo "Launching..."
+            ;;
+          *)
+            echo "Error: Can't continue. Is /data mounted?"
+            echo "Return code: ''${RESULT}"
+            exit ''${RESULT}
+            ;;
+        esac
+
+        printenv | grep '^AYON_'
 
         echo "PYTHONPATH = ''${PYTHONPATH}"
 
@@ -255,7 +263,7 @@
         packages = pkgs-dev-nuke;
         name = "nuke-${version}${v}-devshell";
         motd = ''
-          Available binaries:
+          Discovered binaries:
           $(find ${path} -maxdepth 1 -executable -type f ! -size 0 -exec grep -IL . "{}" \; | sort)
 
           You are now in a Nuke ${version}${v} configured environment.

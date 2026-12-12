@@ -159,15 +159,25 @@
       runScript-houdini = pkgs.writeScriptBin "houdini-${version-dashed}-bin" ''
         echo "Process ID:" ''${$}
 
-        # Print all AYON_* environment variables with their values
-        printenv | grep '^AYON_'
-
-        echo "PYTHONPATH = ''${PYTHONPATH}"
-
         EXECUTABLE="houdini-bin"
 
         # Testing if we can find the required executable
-        ${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE} 2> /dev/null || echo "Error: Can't continue. Is /data mounted?" && exit 127
+        ${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE} 2> /dev/null
+        RESULT=''${?}
+        case ''${RESULT} in
+          0)
+            echo "Launching..."
+            ;;
+          *)
+            echo "Error: Can't continue. Is /data mounted?"
+            echo "Return code: ''${RESULT}"
+            exit ''${RESULT}
+            ;;
+        esac
+
+        printenv | grep '^AYON_'
+
+        echo "PYTHONPATH = ''${PYTHONPATH}"
 
         # maybe wrap this in a script that can be used by all DCCs of this family
         echo "Running ${pkgs.lib.getBin (pkgs.glibc)}/bin/ldd $(${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE})..." \
@@ -245,7 +255,7 @@
         packages = pkgs-dev-houdini;
         name = "houdini-${version-dashed}-devshell";
         motd = ''
-          Available binaries:
+          Discovered binaries:
           $(find ${path} -maxdepth 1 -executable -type f ! -size 0 -exec grep -IL . "{}" \; | sort)
 
           In macOS and Linux, when you run Houdini from the command line,
