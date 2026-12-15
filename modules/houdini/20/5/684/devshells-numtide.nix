@@ -136,6 +136,36 @@
         targetPkgs = pkgs: (pkgs-deps-houdini-xvfb);
       };
 
+      fhs-houdini-husk = pkgs.buildFHSEnv {
+        name = "houdini-husk-${version-dashed}-package";
+        inherit profile;
+
+        runScript = pkgs.lib.getExe runScript-houdini-husk;
+
+        # it seems like nix is `exec`ing:
+        # runScript = "(${pkgs.lib.getExe runScript-4-4-3})";
+        # Results in:
+        # /nix/store/22hh7ylmf62r31vzas0ir8da9kprcll8-fhs-blender-4-4-3-init: line 3: syntax error near unexpected token `/nix/store/r8mmqvnjj3ln69slmz1p2c6azkclwr41-blender-4-4-3-bin/bin/blender-4-4-3-bin'
+        # /nix/store/22hh7ylmf62r31vzas0ir8da9kprcll8-fhs-blender-4-4-3-init: line 3: `exec (/nix/store/r8mmqvnjj3ln69slmz1p2c6azkclwr41-blender-4-4-3-bin/bin/blender-4-4-3-bin) "$@"'
+        # nix run /home/michael/git/repos/my-test-flake-01#blender-4-4-3
+
+        # tarkgetPkgs expects a function
+        targetPkgs = pkgs: (pkgs-deps-houdini);
+
+        # houdini spawns hserver (and other license tools) that is supposed to live beyond the lifespan of houdini process
+        dieWithParent = false;
+
+        # houdini needs to communicate with hserver process that it seem to be checking to be present in running processes
+        unsharePid = false;
+      };
+
+      fhs-houdini-husk-xvfb = pkgs.buildFHSEnv {
+        name = "houdini-husk-${version-dashed}-xvfb-package";
+        inherit profile;
+        runScript = pkgs.lib.getExe runScript-houdini-husk-xvfb;
+        targetPkgs = pkgs: (pkgs-deps-houdini-xvfb);
+      };
+
       pkgs-dev-houdini = (with pkgs; [
         # fhs shell
         (pkgs.buildFHSEnv {
@@ -222,6 +252,72 @@
       "-foreground"
     ];
 
+    runScript-houdini-husk = pkgs.writeScriptBin "houdini-husk-${version-dashed}-bin" ''
+      echo "Process ID:" ''${$}
+
+      EXECUTABLE="husk"
+
+      # Testing if we can find the required executable
+      ${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE} 2> /dev/null
+      RESULT=''${?}
+      case ''${RESULT} in
+        0)
+          echo "Launching..."
+          ;;
+        *)
+          echo "Error: Can't continue. Is /data mounted?"
+          echo "Return code: ''${RESULT}"
+          exit ''${RESULT}
+          ;;
+      esac
+
+      printenv | grep '^AYON_'
+
+      echo "PYTHONPATH = ''${PYTHONPATH}"
+
+      # maybe wrap this in a script that can be used by all DCCs of this family
+      echo "Running ${pkgs.lib.getBin (pkgs.glibc)}/bin/ldd $(${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE})..." \
+        && ${pkgs.lib.getBin (pkgs.glibc)}/bin/ldd $(${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE}) | sort --ignore-leading-blanks --ignore-case | grep -E --color "\b(not found)\b|$" \
+        && echo "Launching $(${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE})" \
+        && echo "- with default args \"${builtins.toString husk-default-args}\"" \
+        && echo "- with extra args \"''${@}\"" \
+        && echo "..." \
+        && exec $(${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE}) ${builtins.toString husk-default-args} "''${@}"
+    '';
+
+    # # This is the xvfb wrapper script to launch headless OpenGL apps
+    runScript-houdini-husk-xvfb = pkgs.writeScriptBin "houdini-husk-${version-dashed}-xvfb-bin" ''
+      echo "Launching Husk ${version} with xvfb..."
+
+      UMASK_WORKERS=0000
+      echo "Current umask: $(umask)"
+      echo "Setting umask for job to ''${UMASK_WORKERS}"
+      umask ''${UMASK_WORKERS}
+      echo "New umask: $(umask) ($(umask -S))"
+
+      stat /run/opengl-{driver,driver-32} > /dev/null \
+          || echo "/run/opengl-driver not found." # does that mean return code 0?
+
+      if [ ''${?} -gt 0 ]; then
+        # echo "/run/opengl-driver not found."
+        echo "Install mesa/mesa-utils or mount"
+        echo "- /run/opengl-driver"
+        echo "- /run/opengl-driver-32"
+        echo "Exitting..."
+        read -n 1 -r -s -p $'Press any key to continue...\n'
+        exit 1
+      else
+        echo "/run/opengl-driver successfully found. Ready to go..."
+      fi
+
+      # ${pkgs.lib.getExe (pkgs.xvfb-run)} ${pkgs.mesa-demos}/bin/glxgears ''${@}
+      exec ${pkgs.lib.getExe (pkgs.xvfb-run)} --auto-display ${pkgs.lib.getExe (runScript-houdini-husk)} ''${@}
+    '';
+
+    husk-default-args = [
+      # "-foreground"
+    ];
+
   in
 
   {
@@ -230,6 +326,8 @@
     packages = {
       "houdini-${version-dashed}-package" = fhs-houdini;
       "houdini-${version-dashed}-package-xvfb" = fhs-houdini-xvfb;
+      "houdini-husk-${version-dashed}-package" = fhs-houdini-husk;
+      "houdini-husk-${version-dashed}-package-xvfb" = fhs-houdini-husk-xvfb;
     };
 
     # https://discourse.nixos.org/t/flakes-way-of-creating-a-fhs-environment/20821
@@ -246,6 +344,16 @@
         type = "app";
         program = self.packages.${pkgs.stdenv.hostPlatform.system}."houdini-${version-dashed}-package-xvfb";
         meta.description = "Launch Houdini ${version} using xvfb";
+      };
+      "houdini-husk-${version-dashed}-app" = {
+        type = "app";
+        program = self.packages.${pkgs.stdenv.hostPlatform.system}."houdini-husk-${version-dashed}-package";
+        meta.description = "Launch Husk ${version}";
+      };
+      "houdini-husk-${version-dashed}-app-xvfb" = {
+        type = "app";
+        program = self.packages.${pkgs.stdenv.hostPlatform.system}."houdini-husk-${version-dashed}-package-xvfb";
+        meta.description = "Launch Husk ${version}";
       };
     };
 
