@@ -8,6 +8,7 @@
 * [Wrapper Shell](#wrapper-shell)
   * [Run Dev Shells](#run-dev-shells)
   * [Run Apps](#run-apps)
+* [Flake Checks](#flake-checks)
 <!-- TOC -->
 
 ---
@@ -125,5 +126,6 @@ nix run github:michimussato/flake-prod#<app>
 
 # Flake Checks
 
-`nix flake show`
-`nix flake check`
+```shell
+nix flake check .
+```
