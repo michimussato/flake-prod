@@ -233,11 +233,12 @@
         fi
 
         echo "setting traps..."
+        echo "RENDER_ROOT = ''${RENDER_ROOT}"
         # trap 'echo "exit 0"' 0
         # trap 'echo exit 1' 1
         # trap 'echo exit 2' 2
         # trap 'echo exit 15' 15
-        trap 'echo ''${RENDER_ROOT}' 0
+        trap 'chmod -R 777 ''${RENDER_ROOT}' 0
 
         # ${pkgs.lib.getExe (pkgs.xvfb-run)} ${pkgs.mesa-demos}/bin/glxgears ''${@}
         ${pkgs.lib.getExe (pkgs.xvfb-run)} --auto-display ${pkgs.lib.getExe (runScript-nuke)} ''${@}
