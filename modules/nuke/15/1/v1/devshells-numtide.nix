@@ -233,10 +233,10 @@
         fi
 
         echo "setting traps..."
-        trap 'echo exit 0' 0
-        trap 'echo exit 1' 1
-        trap 'echo exit 2' 2
-        trap 'echo exit 15' 15
+        # trap 'echo "exit 0"' 0
+        # trap 'echo exit 1' 1
+        # trap 'echo exit 2' 2
+        # trap 'echo exit 15' 15
         trap 'echo ''${RENDER_ROOT}' 0
 
         # ${pkgs.lib.getExe (pkgs.xvfb-run)} ${pkgs.mesa-demos}/bin/glxgears ''${@}
