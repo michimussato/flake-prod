@@ -230,10 +230,10 @@
         fi
 
         echo "setting traps..."
-        trap 'echo "exit 0"' 0 1 2 15
-        trap 'echo "exit 1"' 0 1 2 15
-        trap 'echo "exit 2"' 0 1 2 15
-        trap 'echo "exit 15"' 0 1 2 15
+        trap 'echo "exit 0"' 0
+        trap 'echo "exit 1"' 1
+        trap 'echo "exit 2"' 2
+        trap 'echo "exit 15"' 15
 
         # ${pkgs.lib.getExe (pkgs.xvfb-run)} ${pkgs.mesa-demos}/bin/glxgears ''${@}
         ${pkgs.lib.getExe (pkgs.xvfb-run)} --auto-display ${pkgs.lib.getExe (runScript-nuke)} ''${@}
