@@ -10,6 +10,8 @@
   perSystem =
     { pkgs, lib, ... }:
 
+  # is this actually used somewhere or was this just a test?
+
   {
 
     # https://hugosum.com/blog/recreating-development-environment-with-nix-flake
