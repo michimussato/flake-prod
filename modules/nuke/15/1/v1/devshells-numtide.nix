@@ -190,7 +190,8 @@
           && echo "- with default args \"${builtins.toString nuke-default-args}\"" \
           && echo "- with extra args \"''${@}\"" \
           && echo "..." \
-          && exec $(${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE}) ${builtins.toString nuke-default-args} "''${@}"
+          && $(${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE}) ${builtins.toString nuke-default-args} "''${@}"
+          # && exec $(${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE}) ${builtins.toString nuke-default-args} "''${@}"
       '';
 
       # # This is the xvfb wrapper script to launch headless OpenGL apps
@@ -228,10 +229,15 @@
           echo "/run/opengl-driver successfully found. Ready to go..."
         fi
 
-        trap 'echo hi; exit 1' 0 1 2 15
+        echo "setting traps..."
+        trap 'echo "exit 0"' 0 1 2 15
+        trap 'echo "exit 1"' 0 1 2 15
+        trap 'echo "exit 2"' 0 1 2 15
+        trap 'echo "exit 15"' 0 1 2 15
 
         # ${pkgs.lib.getExe (pkgs.xvfb-run)} ${pkgs.mesa-demos}/bin/glxgears ''${@}
-        exec ${pkgs.lib.getExe (pkgs.xvfb-run)} --auto-display ${pkgs.lib.getExe (runScript-nuke)} ''${@}
+        ${pkgs.lib.getExe (pkgs.xvfb-run)} --auto-display ${pkgs.lib.getExe (runScript-nuke)} ''${@}
+        # exec ${pkgs.lib.getExe (pkgs.xvfb-run)} --auto-display ${pkgs.lib.getExe (runScript-nuke)} ''${@}
       '';
 
       nuke-default-args = [
