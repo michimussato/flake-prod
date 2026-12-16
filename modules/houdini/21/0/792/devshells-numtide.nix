@@ -186,18 +186,21 @@
           && echo "- with default args \"${builtins.toString houdini-default-args}\"" \
           && echo "- with extra args \"''${@}\"" \
           && echo "..." \
-          && exec $(${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE}) ${builtins.toString houdini-default-args} "''${@}"
+          && $(${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE}) ${builtins.toString houdini-default-args} "''${@}"
+          # && exec $(${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE}) ${builtins.toString houdini-default-args} "''${@}"
       '';
 
       # # This is the xvfb wrapper script to launch headless OpenGL apps
       runScript-houdini-xvfb = pkgs.writeScriptBin "houdini-${version-dashed}-xvfb-bin" ''
         echo "Launching Houdini ${version} with xvfb..."
 
-        UMASK_WORKERS=0000
-        echo "Current umask: $(umask)"
-        echo "Setting umask for job to ''${UMASK_WORKERS}"
-        umask ''${UMASK_WORKERS}
-        echo "New umask: $(umask) ($(umask -S))"
+        echo "pwd = $(pwd)"
+
+        # UMASK_WORKERS=0000
+        # echo "Current umask: $(umask)"
+        # echo "Setting umask for job to ''${UMASK_WORKERS}"
+        # umask ''${UMASK_WORKERS}
+        # echo "New umask: $(umask) ($(umask -S))"
 
         stat /run/opengl-{driver,driver-32} > /dev/null \
             || echo "/run/opengl-driver not found." # does that mean return code 0?
@@ -214,8 +217,20 @@
           echo "/run/opengl-driver successfully found. Ready to go..."
         fi
 
+        # While we have permission issues when publishing
+        # with Ayon, this is an easy hack to make sure
+        # the output has 777. Umask does not behave
+        # equally across blender/houdini/nuke, so
+        # this is a somewhat universal fix for the
+        # time being. It won't work when exec-ing though.
+        echo "Setting traps..."
+        echo "RENDER_ROOT = ''${RENDER_ROOT}"
+        trap 'chmod -R 777 ''${RENDER_ROOT}' 0
+        trap 'chmod -R 777 ''${RENDER_ROOT}' 1
+
         # ${pkgs.lib.getExe (pkgs.xvfb-run)} ${pkgs.mesa-demos}/bin/glxgears ''${@}
-        exec ${pkgs.lib.getExe (pkgs.xvfb-run)} --auto-display ${pkgs.lib.getExe (runScript-houdini)} ''${@}
+        ${pkgs.lib.getExe (pkgs.xvfb-run)} --auto-display ${pkgs.lib.getExe (runScript-houdini)} ''${@}
+        # exec ${pkgs.lib.getExe (pkgs.xvfb-run)} --auto-display ${pkgs.lib.getExe (runScript-houdini)} ''${@}
       '';
 
     houdini-default-args = [

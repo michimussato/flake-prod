@@ -173,53 +173,55 @@
           && echo "- with default args \"${builtins.toString blender-default-args}\"" \
           && echo "- with extra args \"''${@}\"" \
           && echo "..." \
-          && exec $(${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE}) ${builtins.toString blender-default-args} "''${@}"
+          && $(${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE}) ${builtins.toString blender-default-args} "''${@}"
           # && exec $(${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE}) ${builtins.toString blender-default-args} "''${@}"
           # && $(${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE}) ${builtins.toString blender-default-args} "''${@}"
           # Works with or without exec; exec will replace bash init with blender, small process tree
           # Issue with launch loops? Nope; looks fine now.
+          # Exec does not work with trap.
       '';
 
       # # This is the xvfb wrapper script to launch headless OpenGL apps
       runScript-blender-xvfb = pkgs.writeScriptBin "blender-${version-dashed}-xvfb-bin" ''
         echo "Launching Blender ${version} with xvfb..."
 
-        UMASK_WORKERS=0000
-        echo "Current umask: $(umask)"
-        echo "Setting umask for job to ''${UMASK_WORKERS}"
-        umask ''${UMASK_WORKERS}
-        echo "New umask: $(umask) ($(umask -S))"
-        # 2026-12-11 11:53:21:  0: STDOUT: Current umask: 0022
-        # 2026-12-11 11:53:21:  0: STDOUT: Setting umask for job to 0000
-        # 2026-12-11 11:53:21:  0: STDOUT: New umask: 0000 (u=rwx,g=rwx,o=rwx)
-        #
-        # => Seems fine now:
-        #    drwxr-xr-x  5 root root 4096 Dec 10 22:51 LaEstrategiaDelCaracol_MainRender_v002
-        # => drwxrwxrwx  2 root root 4096 Dec 11 11:53 LaEstrategiaDelCaracol_MainRender_v003
-        #
-        #
-        # renders on lenovo will have different permissions (rendered as michael:users (1001:100)
-        # user@miniboss:/$ ls -al /data/share/projects/ayon/MovieNight/shot/work/rendering/render/LaEstrategiaDelCaracol_MainRender_v003/Poster
-        # total 156156
-        # drwxrwxrwx 2 root root    4096 Dec 11 19:41 .
-        # drwxrwxrwx 5 root root    4096 Dec 11 12:11 ..
-        # -rw-rw-rw- 1 root root 3895910 Dec 11 13:22 Image1001.png
-        # [...]
-        # -rw-rw-r-- 1 user user 3895910 Dec 11 18:56 Image1003.png
-        # -rw-rw-rw- 1 root root 3895910 Dec 11 19:29 Image1004.png
-        # [...]
-        # maybe render with sudo? => launch worker as root (dangerous?)
-        #
-        # [michael@lenovo /] $ ls -al /data/share/projects/ayon/MovieNight/shot/work/rendering/render/LaEstrategiaDelCaracol_MainRender_v003/Poster
-        # total 163752
-        # drwxrwxrwx 1 1000 1000    4096 Dec 11 20:44 .
-        # drwxrwxrwx 1 1000 1000    4096 Dec 11 13:11 ..
-        # -rw-rw-rw- 1 1000 1000 3895910 Dec 11 14:22 Image1001.png
-        # [...]
-        # -rw-rw-r-- 1 1000 1000 3895910 Dec 11 19:56 Image1003.png
-        # -rw-rw-rw- 1 1000 1000 3895910 Dec 11 20:29 Image1004.png
-        # [...]
+        echo "pwd = $(pwd)"
 
+        # UMASK_WORKERS=0000
+        # echo "Current umask: $(umask)"
+        # echo "Setting umask for job to ''${UMASK_WORKERS}"
+        # umask ''${UMASK_WORKERS}
+        # echo "New umask: $(umask) ($(umask -S))"
+        # # 2026-12-11 11:53:21:  0: STDOUT: Current umask: 0022
+        # # 2026-12-11 11:53:21:  0: STDOUT: Setting umask for job to 0000
+        # # 2026-12-11 11:53:21:  0: STDOUT: New umask: 0000 (u=rwx,g=rwx,o=rwx)
+        # #
+        # # => Seems fine now:
+        # #    drwxr-xr-x  5 root root 4096 Dec 10 22:51 LaEstrategiaDelCaracol_MainRender_v002
+        # # => drwxrwxrwx  2 root root 4096 Dec 11 11:53 LaEstrategiaDelCaracol_MainRender_v003
+        # #
+        # #
+        # # renders on lenovo will have different permissions (rendered as michael:users (1001:100)
+        # # user@miniboss:/$ ls -al /data/share/projects/ayon/MovieNight/shot/work/rendering/render/LaEstrategiaDelCaracol_MainRender_v003/Poster
+        # # total 156156
+        # # drwxrwxrwx 2 root root    4096 Dec 11 19:41 .
+        # # drwxrwxrwx 5 root root    4096 Dec 11 12:11 ..
+        # # -rw-rw-rw- 1 root root 3895910 Dec 11 13:22 Image1001.png
+        # # [...]
+        # # -rw-rw-r-- 1 user user 3895910 Dec 11 18:56 Image1003.png
+        # # -rw-rw-rw- 1 root root 3895910 Dec 11 19:29 Image1004.png
+        # # [...]
+        # # maybe render with sudo? => launch worker as root (dangerous?)
+        # #
+        # # [michael@lenovo /] $ ls -al /data/share/projects/ayon/MovieNight/shot/work/rendering/render/LaEstrategiaDelCaracol_MainRender_v003/Poster
+        # # total 163752
+        # # drwxrwxrwx 1 1000 1000    4096 Dec 11 20:44 .
+        # # drwxrwxrwx 1 1000 1000    4096 Dec 11 13:11 ..
+        # # -rw-rw-rw- 1 1000 1000 3895910 Dec 11 14:22 Image1001.png
+        # # [...]
+        # # -rw-rw-r-- 1 1000 1000 3895910 Dec 11 19:56 Image1003.png
+        # # -rw-rw-rw- 1 1000 1000 3895910 Dec 11 20:29 Image1004.png
+        # # [...]
 
         stat /run/opengl-{driver,driver-32} > /dev/null \
             || echo "/run/opengl-driver not found." # does that mean return code 0?
@@ -250,8 +252,20 @@
         # try with --auto-display
         # -> seems to fix the issue
 
+        # While we have permission issues when publishing
+        # with Ayon, this is an easy hack to make sure
+        # the output has 777. Umask does not behave
+        # equally across blender/houdini/nuke, so
+        # this is a somewhat universal fix for the
+        # time being. It won't work when exec-ing though.
+        echo "Setting traps..."
+        echo "RENDER_ROOT = ''${RENDER_ROOT}"
+        trap 'chmod -R 777 ''${RENDER_ROOT}' 0
+        trap 'chmod -R 777 ''${RENDER_ROOT}' 1
+
         # ${pkgs.lib.getExe (pkgs.xvfb-run)} ${pkgs.mesa-demos}/bin/glxgears ''${@}
-        exec ${pkgs.lib.getExe (pkgs.xvfb-run)} --auto-display ${pkgs.lib.getExe (runScript-blender)} ''${@}
+        ${pkgs.lib.getExe (pkgs.xvfb-run)} --auto-display ${pkgs.lib.getExe (runScript-blender)} ''${@}
+        # exec ${pkgs.lib.getExe (pkgs.xvfb-run)} --auto-display ${pkgs.lib.getExe (runScript-blender)} ''${@}
       '';
 
     blender-default-args = [

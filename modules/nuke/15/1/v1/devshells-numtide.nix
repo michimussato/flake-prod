@@ -199,23 +199,22 @@
         echo "Launching Nuke${version} with xvfb..."
 
         echo "pwd = $(pwd)"
-        echo "env = $(env)"
 
-        # This ain't working as expected here...
-        # Let's test with Houdini to see if the Nuke command
-        # itself is doing something weird that prevents this
-        # from working like it does in blender.
-        # - append `chmod -R 777`?
-        # - try `exec bash -c "render command && chmod ...`?"
-        #   -> hanging process in deadline
-        #      - bash -c 'cmd'
-        #      - bash -c "cmd"
-        # - test with trap
-        UMASK_WORKERS=0000
-        echo "Current umask: $(umask)"
-        echo "Setting umask for job to ''${UMASK_WORKERS}"
-        umask ''${UMASK_WORKERS}
-        echo "New umask: $(umask) ($(umask -S))"
+        # # This ain't working as expected here...
+        # # Let's test with Houdini to see if the Nuke command
+        # # itself is doing something weird that prevents this
+        # # from working like it does in blender.
+        # # - append `chmod -R 777`?
+        # # - try `exec bash -c "render command && chmod ...`?"
+        # #   -> hanging process in deadline
+        # #      - bash -c 'cmd'
+        # #      - bash -c "cmd"
+        # # - test with trap
+        # UMASK_WORKERS=0000
+        # echo "Current umask: $(umask)"
+        # echo "Setting umask for job to ''${UMASK_WORKERS}"
+        # umask ''${UMASK_WORKERS}
+        # echo "New umask: $(umask) ($(umask -S))"
 
         stat /run/opengl-{driver,driver-32} > /dev/null \
             || echo "/run/opengl-driver not found." # does that mean return code 0?
@@ -232,13 +231,16 @@
           echo "/run/opengl-driver successfully found. Ready to go..."
         fi
 
-        echo "setting traps..."
+        # While we have permission issues when publishing
+        # with Ayon, this is an easy hack to make sure
+        # the output has 777. Umask does not behave
+        # equally across blender/houdini/nuke, so
+        # this is a somewhat universal fix for the
+        # time being. It won't work when exec-ing though.
+        echo "Setting traps..."
         echo "RENDER_ROOT = ''${RENDER_ROOT}"
-        # trap 'echo "exit 0"' 0
-        # trap 'echo exit 1' 1
-        # trap 'echo exit 2' 2
-        # trap 'echo exit 15' 15
         trap 'chmod -R 777 ''${RENDER_ROOT}' 0
+        trap 'chmod -R 777 ''${RENDER_ROOT}' 1
 
         # ${pkgs.lib.getExe (pkgs.xvfb-run)} ${pkgs.mesa-demos}/bin/glxgears ''${@}
         ${pkgs.lib.getExe (pkgs.xvfb-run)} --auto-display ${pkgs.lib.getExe (runScript-nuke)} ''${@}
