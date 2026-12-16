@@ -206,6 +206,7 @@
         #   -> hanging process in deadline
         #      - bash -c 'cmd'
         #      - bash -c "cmd"
+        # - test with trap
         UMASK_WORKERS=0000
         echo "Current umask: $(umask)"
         echo "Setting umask for job to ''${UMASK_WORKERS}"
@@ -226,6 +227,8 @@
         else
           echo "/run/opengl-driver successfully found. Ready to go..."
         fi
+
+        trap 'echo hi; exit 1' 0 1 2 15
 
         # ${pkgs.lib.getExe (pkgs.xvfb-run)} ${pkgs.mesa-demos}/bin/glxgears ''${@}
         exec ${pkgs.lib.getExe (pkgs.xvfb-run)} --auto-display ${pkgs.lib.getExe (runScript-nuke)} ''${@}
