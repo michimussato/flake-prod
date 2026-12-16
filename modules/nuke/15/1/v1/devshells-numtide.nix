@@ -226,7 +226,7 @@
         fi
 
         # ${pkgs.lib.getExe (pkgs.xvfb-run)} ${pkgs.mesa-demos}/bin/glxgears ''${@}
-        exec bash -c 'umask ''${UMASK_WORKERS} && ${pkgs.lib.getExe (pkgs.xvfb-run)} --auto-display ${pkgs.lib.getExe (runScript-nuke)} ''${@}'
+        exec bash -c "umask ''${UMASK_WORKERS} && ${pkgs.lib.getExe (pkgs.xvfb-run)} --auto-display ${pkgs.lib.getExe (runScript-nuke)} ''${@}"
       '';
 
       nuke-default-args = [
