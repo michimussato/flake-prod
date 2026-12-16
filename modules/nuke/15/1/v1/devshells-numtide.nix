@@ -203,12 +203,14 @@
         # from working like it does in blender.
         # - append `chmod -R 777`?
         # - try `exec bash -c "render command && chmod ...`?"
-        #
-        # UMASK_WORKERS=0000
-        # echo "Current umask: $(umask)"
-        # echo "Setting umask for job to ''${UMASK_WORKERS}"
-        # umask ''${UMASK_WORKERS}
-        # echo "New umask: $(umask) ($(umask -S))"
+        #   -> hanging process in deadline
+        #      - bash -c 'cmd'
+        #      - bash -c "cmd"
+        UMASK_WORKERS=0000
+        echo "Current umask: $(umask)"
+        echo "Setting umask for job to ''${UMASK_WORKERS}"
+        umask ''${UMASK_WORKERS}
+        echo "New umask: $(umask) ($(umask -S))"
 
         stat /run/opengl-{driver,driver-32} > /dev/null \
             || echo "/run/opengl-driver not found." # does that mean return code 0?
@@ -226,7 +228,7 @@
         fi
 
         # ${pkgs.lib.getExe (pkgs.xvfb-run)} ${pkgs.mesa-demos}/bin/glxgears ''${@}
-        exec bash -c "umask ''${UMASK_WORKERS} && ${pkgs.lib.getExe (pkgs.xvfb-run)} --auto-display ${pkgs.lib.getExe (runScript-nuke)} ''${@}"
+        exec ${pkgs.lib.getExe (pkgs.xvfb-run)} --auto-display ${pkgs.lib.getExe (runScript-nuke)} ''${@}
       '';
 
       nuke-default-args = [
