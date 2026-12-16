@@ -198,6 +198,9 @@
       runScript-nuke-xvfb = pkgs.writeScriptBin "nuke-${version-dashed}-xvfb-bin" ''
         echo "Launching Nuke${version} with xvfb..."
 
+        echo "pwd = $(pwd)"
+        echo "env = $(env)"
+
         # This ain't working as expected here...
         # Let's test with Houdini to see if the Nuke command
         # itself is doing something weird that prevents this
@@ -234,6 +237,7 @@
         trap 'echo exit 1' 1
         trap 'echo exit 2' 2
         trap 'echo exit 15' 15
+        trap 'echo ''${RENDER_ROOT}' 0
 
         # ${pkgs.lib.getExe (pkgs.xvfb-run)} ${pkgs.mesa-demos}/bin/glxgears ''${@}
         ${pkgs.lib.getExe (pkgs.xvfb-run)} --auto-display ${pkgs.lib.getExe (runScript-nuke)} ''${@}
